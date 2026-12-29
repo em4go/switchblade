@@ -413,8 +413,8 @@ test "Linux shell splits single_instance socket ownership from resident daemon_m
     }
 }
 
-test "Linux and Windows track IME cursor on present and deactivate on hide" {
-    for plat in [Platform.Linux, Platform.Windows] {
+test "Linux, Windows, and macOS track IME cursor on present and deactivate on hide" {
+    for plat in [Platform.MacOS, Platform.Linux, Platform.Windows] {
         provide { std.sys.Host, OnbPanelSpyStore, AppTest } {
             provide { OnbPanelSpy } {
                 let host = HostHandle { raw: 1 }
@@ -433,18 +433,6 @@ test "Linux and Windows track IME cursor on present and deactivate on hide" {
                 let seq = OnbPanelSpyControl.ime_active()
                 assert seq.len() == 4 && seq[0] && !seq[1] && seq[2] && !seq[3]
             }
-        }
-    }
-    provide { std.sys.Host, OnbPanelSpyStore, AppTest } {
-        provide { OnbPanelSpy } {
-            let host = HostHandle { raw: 1 }
-            let vs = LauncherViewState.new()
-            let st = test_launcher(ViewMode.Root, true)
-            st.platform = Platform.MacOS
-            st.headless = false
-            st.visible = true
-            app_present(host, mut st, mut vs, 1000)
-            assert OnbPanelSpyControl.ime_active().len() == 0
         }
     }
 }

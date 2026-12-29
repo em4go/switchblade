@@ -142,7 +142,7 @@ priv fn app_running_announcement(mut st: LauncherState) -> str {
     ""
 }
 
-/// Keep the Windows IMM32 and Linux Wayland text-input-v3 context active and anchored at the search caret in text-accepting modes.
+/// Keep the Windows IMM32, Linux Wayland text-input-v3, and macOS IME context active and anchored at the search caret in text-accepting modes.
 priv fn app_win_ime_cursor(st: LauncherState, host: HostHandle) needs { Panel } {
     let no_text = !st.overlay.actions.open && (st.mode is ViewMode.Camera | ViewMode.AppIcon | ViewMode.SystemMonitor | ViewMode.Speedtest | ViewMode.Uninstall)
     if !st.visible || st.overlay.actions.recording() || !(st.overlay.card is PanelCard.None) || no_text {
@@ -167,7 +167,7 @@ priv fn app_present(host: HostHandle, mut st: LauncherState, mut vs: LauncherVie
     }
     if !st.headless {
         if st.mode is ViewMode.Translate { app_tr_ime_cursor(mut st, host) }
-        else if st.platform.is_windows() || st.platform.is_linux() { app_win_ime_cursor(st, host) }
+        else { app_win_ime_cursor(st, host) }
     }
     host_weather_sync(host, mut st, t_ns)
     app_encode_frame(mut st, mut vs, t_ns)
@@ -529,7 +529,7 @@ priv fn app_dispatch_event(mut st: LauncherState, mut vs: LauncherViewState, hos
     // Some system commands switch directly to Root without going through app_enter_mode.
     if was_translate && !(st.mode is ViewMode.Translate) { app_tr_leave(mut st, host) }
     if was_onboarding != (st.mode is ViewMode.Onboarding) { app_sync_window_level(st, host) }
-    if was_visible && !st.visible && (st.platform.is_windows() || st.platform.is_linux()) && !st.headless {
+    if was_visible && !st.visible && !st.headless {
         host_tr_ime_cursor(host, ui.ImeCursor.inactive())
     }
     app_resume_hotkeys_after_recorder(mut st, host)
